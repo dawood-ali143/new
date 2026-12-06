@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATE PYQ MASTER | 2007–2026 Official Mock Engine</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">GATE</div>
+      <div>
+        <h1>GATE PYQ MASTER</h1>
+        <p class="tagline">Practice Smart. Improve Accuracy. Master GATE.</p>
+      </div>
+    </div>
+    <div class="nav-controls">
+      <select id="streamSelect" aria-label="Select Exam Stream">
+        <option value="CS">GATE CS (2007–2026)</option>
+        <option value="DA">GATE DA (2024–2026)</option>
+      </select>
+      <button id="btnDashboard" class="btn btn-secondary active">Year-Wise Mocks</button>
+      <button id="btnRevision" class="btn btn-secondary">Bookmarks & Revision (<span id="bookmarkCount">0</span>)</button>
+      <button id="btnImporter" class="btn btn-secondary">+ Add Verified PYQ</button>
+      <button id="btnTheme" class="btn btn-icon" title="Toggle Dark/Light Mode">🌓</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: YEAR-WISE MOCK DASHBOARD (2007 - 2026) -->
+  <main id="viewDashboard" class="container">
+    <section class="hero-card">
+      <div>
+        <h2>Select Official GATE Year-Wise Paper (2007 – 2026)</h2>
+        <p>
+          Every mock follows the exact 180-minute server-timestamp countdown, per-question stopwatch,
+          and official GATE marking scheme. Zero AI-fabricated questions.
+        </p>
+      </div>
+      <div class="mode-toggle">
+        <label class="checkbox-label">
+          <input type="checkbox" id="strictModeToggle" />
+          <span><strong>Strict Exam Simulation Mode</strong> (Hides per-question target warnings until submission)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Resume Banner if an active test exists in localStorage -->
+    <div id="resumeBanner" class="alert-banner hidden">
+      <span>⚠️ You have an unfinished 180-minute examination in progress!</span>
+      <div>
+        <button id="btnResumeExam" class="btn btn-primary">Resume Exam Now</button>
+        <button id="btnDiscardExam" class="btn btn-danger">Discard</button>
+      </div>
+    </div>
+
+    <!-- Year Grid (2026 down to 2007) -->
+    <div id="yearGrid" class="year-grid"></div>
+  </main>
+
+  <!-- VIEW 2: 180-MINUTE CBT EXAMINATION INTERFACE -->
+  <section id="viewExam" class="exam-shell hidden">
+    <div class="exam-header">
+      <div>
+        <span id="examModeBadge" class="badge">FULL-LENGTH MOCK</span>
+        <h2 id="examTitle">GATE 2012 CS Official Paper</h2>
+      </div>
+      <div class="timers-wrap">
+        <div id="questionTimerBox" class="q-timer-box">
+          Q-Time: <strong id="qTimerDisplay">00:00</strong>
+          <span id="qTargetDisplay" class="muted">/ Target 01:30</span>
+        </div>
+        <div id="masterTimerBox" class="master-timer-box">
+          Time Left: <strong id="masterTimerDisplay">03:00:00</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="thresholdWarning" class="warning-strip hidden"></div>
+
+    <div class="exam-body">
+      <!-- Left Question Workspace -->
+      <div class="question-pane">
+        <div class="q-meta-bar">
+          <div>
+            <strong id="qNumberLabel">Question 1 of 10</strong>
+            <span id="qTypeBadge" class="pill">MCQ</span>
+            <span id="qMarksBadge" class="pill pill-green">+1 Mark</span>
+            <span id="qNegBadge" class="pill pill-red">-0.33 Negative</span>
+          </div>
+          <div class="q-source-tag">
+            <span id="qSourceTag">Official GATE 2012 CS • Q.1</span>
+            <button id="btnBookmarkCurrent" class="btn-bookmark" title="Bookmark for Revision">☆ Bookmark</button>
+          </div>
+        </div>
+
+        <div id="qSubjectTopic" class="topic-crumb">Subject • Topic</div>
+        <div id="qStem" class="q-stem"></div>
+        <div id="qOptionsArea" class="options-area"></div>
+
+        <div class="exam-footer">
+          <div class="left-actions">
+            <button id="btnMarkReview" class="btn btn-purple">Mark for Review & Next</button>
+            <button id="btnClearResp" class="btn btn-secondary">Clear Response</button>
+          </div>
+          <div class="right-actions">
+            <button id="btnPrevQ" class="btn btn-secondary">← Previous</button>
+            <button id="btnSaveNext" class="btn btn-success">Save & Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Question Palette -->
+      <aside class="palette-pane">
+        <h3>Question Palette</h3>
+        <div class="legend">
+          <span><i class="dot answered"></i> Answered</span>
+          <span><i class="dot not-answered"></i> Not Answered</span>
+          <span><i class="dot marked"></i> Marked Review</span>
+          <span><i class="dot not-visited"></i> Not Visited</span>
+        </div>
+        <div id="paletteGrid" class="palette-grid"></div>
+        <button id="btnSubmitExam" class="btn btn-primary btn-block">Submit Examination</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 3: DETAILED RESULT & 4-QUADRANT ANALYTICS -->
+  <section id="viewResults" class="container hidden">
+    <div class="results-header">
+      <div>
+        <h2 id="resTitle">Examination Performance Report</h2>
+        <p id="resAdvice" class="muted"></p>
+      </div>
+      <div id="quadrantBadge" class="quadrant-badge">FAST AND ACCURATE</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><span>Net Score</span><strong id="kpiScore">0.00</strong></div>
+      <div class="kpi-card"><span>Accuracy</span><strong id="kpiAccuracy">0%</strong></div>
+      <div class="kpi-card"><span>Correct / Wrong / Left</span><strong id="kpiBreakdown">0 / 0 / 0</strong></div>
+      <div class="kpi-card"><span>Negative Marks</span><strong id="kpiNegative" class="text-red">-0.00</strong></div>
+      <div class="kpi-card"><span>Avg Time / Question</span><strong id="kpiAvgTime">0s</strong></div>
+    </div>
+
+    <div class="card">
+      <h3>Subject-Wise Speed & Accuracy</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Attempted</th>
+              <th>Correct</th>
+              <th>Accuracy</th>
+              <th>Avg Time</th>
+            </tr>
+          </thead>
+          <tbody id="subjectTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Question-Wise Review & Official Solutions</h3>
+      <div id="questionReviewList" class="review-list"></div>
+    </div>
+
+    <button id="btnBackHome" class="btn btn-primary">← Back to Year-Wise Papers</button>
+  </section>
+
+  <!-- VIEW 4: BOOKMARKS & REVISION -->
+  <section id="viewRevision" class="container hidden">
+    <div class="card">
+      <h2>Bookmarked & Incorrect Questions for Revision</h2>
+      <p class="muted">Questions you bookmarked during practice or answered incorrectly are saved here automatically.</p>
+      <div id="revisionList" class="review-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: VERIFIED PYQ IMPORTER (STRICT AUTHENTICITY) -->
+  <section id="viewImporter" class="container hidden">
+    <div class="card form-card">
+      <h2>Add Verified Official GATE PYQ (2007–2026)</h2>
+      <p class="muted">Only authentic questions from official IIT/IISc GATE question papers and answer keys are permitted.</p>
+      <form id="pyqForm">
+        <div class="form-row">
+          <label>Stream
+            <select id="impStream" required>
+              <option value="CS">GATE CS</option>
+              <option value="DA">GATE DA</option>
+            </select>
+          </label>
+          <label>Year (2007–2026)
+            <input type="number" id="impYear" min="2007" max="2026" value="2024" required />
+          </label>
+          <label>Original Q.No
+            <input type="number" id="impQNo" min="1" max="100" value="1" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Subject
+            <input type="text" id="impSubject" placeholder="e.g., Operating Systems" required />
+          </label>
+          <label>Topic
+            <input type="text" id="impTopic" placeholder="e.g., CPU Scheduling" required />
+          </label>
+          <label>Type & Marks
+            <select id="impTypeMarks">
+              <option value="MCQ|1">MCQ (1 Mark)</option>
+              <option value="MCQ|2">MCQ (2 Marks)</option>
+              <option value="MSQ|1">MSQ (1 Mark)</option>
+              <option value="MSQ|2">MSQ (2 Marks)</option>
+              <option value="NAT|1">NAT (1 Mark)</option>
+              <option value="NAT|2">NAT (2 Marks)</option>
+            </select>
+          </label>
+        </div>
+        <label>Official Question Statement
+          <textarea id="impText" rows="4" required placeholder="Paste exact question text from the official PDF..."></textarea>
+        </label>
+        <div class="form-row">
+          <label>Option A <input type="text" id="impOptA" /></label>
+          <label>Option B <input type="text" id="impOptB" /></label>
+        </div>
+        <div class="form-row">
+          <label>Option C <input type="text" id="impOptC" /></label>
+          <label>Option D <input type="text" id="impOptD" /></label>
+        </div>
+        <div class="form-row">
+          <label>Official Answer Key (e.g. B, or A,C for MSQ, or 14.5 for NAT)
+            <input type="text" id="impAnswer" required />
+          </label>
+          <label>Source PDF Reference (e.g. GATE_2024_CS_S1.pdf, Page 4)
+            <input type="text" id="impSource" required />
+          </label>
+        </div>
+        <label>Detailed Step-by-Step Solution
+          <textarea id="impSolution" rows="3" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Verify & Save to Question Bank</button>
+      </form>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
